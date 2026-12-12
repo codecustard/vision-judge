@@ -21,13 +21,18 @@ Labels come from the game rigs' own draw logs, not from a model. Broken cases ar
 
 **The CLIP probe doesn't transfer to a game it hasn't seen.** Trained on two games and tested on all 1,000 frames of the third, it gets both checks right on 33.0% (Pixel Hop), 16.6% (tiny-mmo) and 32.7% (3D template). Always guessing the most common answer gets about 27%. In-game, a color histogram alone scores 97.8% on the place check: within one game, the place check mostly comes down to learning that game's palette. The visitor check is the hard part. The probe can tell an `ok` frame apart (98.7%) but not `missing` from `misplaced` (about 60% each).
 
+**Small model (Qwen3.5-2B, LoRA on a free Colab T4).** The LoRA was trained on Pixel Hop and the 3D template only.
+- **In-game:** both checks right on **92.7%** (89.1–95.1, n = 300), up from 32.3% zero-shot. On the 120 frames the frontier judge also saw: 92.5% vs its 85.0%.
+- **Held-out tiny-mmo**, never trained on: **59.7%** (54.0–65.1, n = 300), against 31.3% zero-shot and 16.6% for the CLIP probe. Better, but not solved.
+- 0.92 s per frame on the T4, $0.
+
 **Cost and latency:**
 - **Frontier judge:** about 3.4k tokens and 2.2 s per frame when run as an agent, roughly $14 per 1,000 judgments at list price. A single plain API call per frame would be about $5 per 1,000. Both figures are estimates.
 - **CLIP probe:** 0.11 s per frame on a 2-core cloud CPU, about $0.
 
 ## Next
-- A small open vision-language model (2–3B class) on a free GPU notebook: zero-shot first, then LoRA on the train split.
-- The held-out game is the real test.
+- Close the held-out gap: more varied training games and visitor looks, or train on all three games and hold out a fourth.
+- Run the adapter on a laptop CPU and measure it (quantized).
 
 ## Reproduce
 Needs Godot 4.7, xvfb, Chrome with Playwright, Python with open_clip, torch (CPU), scikit-learn and opencv, and local checkouts of the three games. No game art is in this repo: the rigs load it from your local checkouts.

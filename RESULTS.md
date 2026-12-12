@@ -1,4 +1,27 @@
-# Results: dataset + baselines (step 1–2), Dec 12, 2026
+# Results, Dec 12, 2026
+
+## Step 3: small VLM (Qwen/Qwen3.5-2B, Apache 2.0), free Colab T4
+Zero-shot, then LoRA (r = 16, 16.8M trainable params, 1 epoch, fp16) on the **Pixel Hop + 3D template** train split (1,400 frames, 40 min).
+Tested on 300 in-game test frames (those two games) and 300 frames of **godot-tiny-mmo, never seen in training**. Notebook: `notebooks/vlm_colab.ipynb`.
+
+| | n | Place | Visitors | Both right |
+|---|---|---|---|---|
+| Qwen3.5-2B zero-shot, in-game | 300 | 62.7% (57.1–67.9) | 52.0% (46.4–57.6) | 32.3% (27.3–37.8) |
+| Qwen3.5-2B zero-shot, held-out tiny-mmo | 300 | 61.3% (55.7–66.7) | 49.7% (44.0–55.3) | 31.3% (26.3–36.8) |
+| **Qwen3.5-2B + LoRA, in-game** | 300 | **97.3% (94.8–98.6)** | **94.7% (91.5–96.7)** | **92.7% (89.1–95.1)** |
+| **Qwen3.5-2B + LoRA, held-out tiny-mmo** | 300 | 83.3% (78.7–87.1) | 67.0% (61.5–72.1) | **59.7% (54.0–65.1)** |
+| CLIP probe, held-out tiny-mmo (for comparison) | 1,000 | 62.8% | 25.9% | 16.6% |
+
+- **Against the frontier judge, same frames:** 120 in-game frames both runs judged. LoRA got both checks right on 92.5% (86.4–96.0); the frontier got 85.0% (77.5–90.3). They agree on place for 90.8% of those frames and on visitors for 90.8%.
+- **Held-out game:** 59.7% vs the CLIP probe's 16.6% (majority 26%). It transfers, but it is still well below in-game.
+  - Visitors by true label: ok 70%, missing 65%, misplaced 63%.
+  - Place: catches 93% of wrong settings and 98% of wrong light, but flags 28% of correct tiny-mmo frames as wrong.
+- **In-game misses:** mostly `misplaced` (83% recall); on the 3D template, both checks are right on 89.3% of frames.
+- **Latency on the T4:** 0.92 s per frame, batch 4. The T4 has no fast linear-attention kernels, so this falls back to plain PyTorch. On a 2-core cloud CPU (bf16, base model, smoke test): about 12 s per frame. Not measured on the Mac.
+- **Cost:** $0. Free Colab: 40 min of training plus about 20 min of evaluation.
+- **Not saved:** the adapter is in the Colab session only; it is lost when the runtime resets.
+
+# Dataset + baselines (step 1–2)
 
 Task: one game screenshot + a short note (what the place is, which visitors should be visible and where).
 Two answers: **visitors** `ok / missing / misplaced`, **place** `ok / wrong`. Rubric: [judge/brief.md](judge/brief.md).
