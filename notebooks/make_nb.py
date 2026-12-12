@@ -7,8 +7,8 @@ code = lambda s: C.append(nbf.v4.new_code_cell(s.strip()))
 md("""# vision-judge: small VLM, zero-shot then LoRA (free Colab GPU)
 Runtime → Change runtime type → **T4 GPU**. Then Runtime → Run all.
 
-Reads the private dataset from your Google Drive (`MyDrive/vision-judge/vjdata.zip.part00..23`); writes predictions back to
-`MyDrive/vision-judge/out/`. Nothing leaves your Drive. Model: **Qwen/Qwen3.5-2B** (Apache 2.0).""")
+Downloads the private dataset (link-shared from the owner's Drive only during the run; never public), writes predictions to
+`/content/out/` and prints them at the end. Model: **Qwen/Qwen3.5-2B** (Apache 2.0).""")
 code("""
 CONFIG = dict(
     model='Qwen/Qwen3.5-2B',
@@ -23,17 +23,20 @@ code("""
 import torch, sys, transformers, peft; print(torch.__version__, transformers.__version__, peft.__version__, torch.cuda.get_device_name(0))
 """)
 code("""
-from google.colab import drive; drive.mount('/content/drive')
-import os, glob, hashlib, subprocess
-D = '/content/drive/MyDrive/vision-judge'
-parts = sorted(glob.glob(f'{D}/vjdata.zip.part*')); print(len(parts), 'parts')
-assert len(parts) == 24, parts
+# The private dataset: 24 parts in the owner's Drive, link-shared only while this cell downloads them (no Drive sign-in).
+# The data is not in this repo; to rerun elsewhere, bring your own copy (see the README).
+import os, glob, hashlib, subprocess, requests
+PARTS = open('/content/parts.txt').read().split()  # the 24 Drive file ids; written in the Colab session only, never committed
+D = '/content'; os.makedirs(f'{D}/out', exist_ok=True)
 with open('/content/vjdata.zip', 'wb') as out:
-    for p in parts: out.write(open(p, 'rb').read())
+    for i, fid in enumerate(PARTS):
+        r = requests.get('https://drive.usercontent.google.com/download', params={'id': fid, 'export': 'download', 'confirm': 't'}, timeout=120)
+        r.raise_for_status(); assert len(r.content) in (6500000, 1528832), (i, len(r.content), r.text[:200])
+        out.write(r.content)
 h = hashlib.sha256(open('/content/vjdata.zip', 'rb').read()).hexdigest(); print(h)
 assert h == '432f183ccadc2b50fb724a005d94088ca5cc67edcae8aaaf1206388023a2b11e', 'zip checksum mismatch'
 subprocess.run(['unzip', '-q', '-o', '/content/vjdata.zip', '-d', '/content'], check=True)
-os.makedirs(f'{D}/out', exist_ok=True)
+print('DATA READY')
 """)
 code("""
 import json, random, re, time
@@ -148,6 +151,13 @@ code("""
 lo_in = predict(ingame, 'lora_ingame')
 lo_ho = predict(heldout, f'lora_heldout_{HO}')
 print(open(f'{D}/out/scores.txt').read())
+""")
+code("""
+# Compact predictions, for scoring outside Colab: PRED <run> <id> <visitors> <place>
+for f in sorted(glob.glob(f'{D}/out/*.jsonl')):
+    for l in open(f):
+        o = json.loads(l); print('PRED', os.path.basename(f)[:-6], o['id'], o['visitors'], o['place'])
+print('ALL DONE')
 """)
 nb = nbf.v4.new_notebook(); nb.cells = C
 nb.metadata = {'accelerator': 'GPU', 'colab': {'gpuType': 'T4', 'provenance': []}, 'kernelspec': {'name': 'python3', 'display_name': 'Python 3'}}
