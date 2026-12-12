@@ -1,0 +1,5 @@
+zeroshot_ingame: n=300 place 62.7% (57.1%–67.9%) visitors 52.0% (46.4%–57.6%) both 32.3% (27.3%–37.8%)  1.24s/frame
+zeroshot_heldout_godot-tiny-mmo: n=300 place 61.3% (55.7%–66.7%) visitors 49.7% (44.0%–55.3%) both 31.3% (26.3%–36.8%)  0.79s/frame
+lora train: 1400 samples x 1 epoch, 40.2 min, config {"model": "Qwen/Qwen3.5-2B", "held_out": "godot-tiny-mmo", "heldout_eval_n": 300, "ingame_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
+lora_ingame: n=300 place 97.3% (94.8%–98.6%) visitors 94.7% (91.5%–96.7%) both 92.7% (89.1%–95.1%)  0.92s/frame
+lora_heldout_godot-tiny-mmo: n=300 place 83.3% (78.7%–87.1%) visitors 67.0% (61.5%–72.1%) both 59.7% (54.0%–65.1%)  0.92s/frame
