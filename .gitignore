@@ -1,0 +1,7 @@
+data/frames/
+data/jobs/
+data/logs/
+data/*.npz
+data/labels.jsonl
+data/clip_test_preds.json
+__pycache__/

@@ -1,0 +1,149 @@
+id: pixel-hop-0675
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0675.png
+place: setting=water, light=lit
+visitors: sumi (from 3D template) at (0.10, 0.79); moss (from 3D template) at (0.40, 0.79)
+
+id: mp3d-0470
+frame: /home/claude/vision-judge/data/frames/mp3d-0470.png
+place: setting=underground, light=lit
+visitors: juno (from Pixel Hop) at (0.50, 0.73); zed (from Pixel Hop) at (0.23, 0.63)
+
+id: mp3d-0384
+frame: /home/claude/vision-judge/data/frames/mp3d-0384.png
+place: setting=outdoor, light=lit
+visitors: nell (from Pixel Hop) at (0.30, 0.79); lark (from Pixel Hop) at (0.81, 0.90); moss (from Pixel Hop) at (0.61, 0.64)
+
+id: godot-tiny-mmo-0401
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0401.png
+place: setting=underground, light=lit
+visitors: ivy (from 3D template) at (0.52, 0.84); fenn (from 3D template) at (0.11, 0.37)
+
+id: godot-tiny-mmo-0714
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0714.png
+place: setting=outdoor, light=lit
+visitors: tobi (from Pixel Hop) at (0.65, 0.77); kai (from Pixel Hop) at (0.68, 0.37); mika (from Pixel Hop) at (0.10, 0.66)
+
+id: pixel-hop-0171
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0171.png
+place: setting=water, light=lit
+visitors: zed (from 3D template) at (0.64, 0.79); nori (from 3D template) at (0.83, 0.79); tobi (from 3D template) at (0.16, 0.79)
+
+id: pixel-hop-0716
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0716.png
+place: setting=outdoor, light=dark
+visitors: lark (from tiny-mmo) at (0.47, 0.79); mika (from tiny-mmo) at (0.75, 0.79)
+
+id: pixel-hop-0075
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0075.png
+place: setting=water, light=lit
+visitors: fenn (from tiny-mmo) at (0.57, 0.79); ivy (from tiny-mmo) at (0.26, 0.79)
+
+id: godot-tiny-mmo-0707
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0707.png
+place: setting=underground, light=lit
+visitors: dax (from 3D template) at (0.65, 0.26); wren (from 3D template) at (0.20, 0.59); sol (from 3D template) at (0.59, 0.44)
+
+id: godot-tiny-mmo-0523
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0523.png
+place: setting=indoor, light=lit
+visitors: tobi (from 3D template) at (0.12, 0.68); pip (from 3D template) at (0.73, 0.41); nell (from 3D template) at (0.37, 0.56)
+
+id: godot-tiny-mmo-0966
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0966.png
+place: setting=outdoor, light=lit
+visitors: bo (from 3D template) at (0.75, 0.59); nori (from 3D template) at (0.67, 0.84)
+
+id: godot-tiny-mmo-0354
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0354.png
+place: setting=outdoor, light=dark
+visitors: ozzy (from 3D template) at (0.32, 0.39); lu (from 3D template) at (0.29, 0.79); dax (from 3D template) at (0.70, 0.64)
+
+id: mp3d-0577
+frame: /home/claude/vision-judge/data/frames/mp3d-0577.png
+place: setting=indoor, light=lit
+visitors: dax (from Pixel Hop) at (0.12, 0.79); nell (from Pixel Hop) at (0.85, 0.79); bix (from Pixel Hop) at (0.31, 0.62)
+
+id: pixel-hop-0857
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0857.png
+place: setting=indoor, light=lit
+visitors: sumi (from tiny-mmo) at (0.75, 0.79); remy (from tiny-mmo) at (0.37, 0.79)
+
+id: pixel-hop-0639
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0639.png
+place: setting=water, light=lit
+visitors: nori (from tiny-mmo) at (0.23, 0.79); nell (from tiny-mmo) at (0.40, 0.79)
+
+id: pixel-hop-0428
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0428.png
+place: setting=outdoor, light=lit
+visitors: dax (from tiny-mmo) at (0.53, 0.79); wren (from tiny-mmo) at (0.80, 0.79)
+
+id: godot-tiny-mmo-0695
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0695.png
+place: setting=underground, light=lit
+visitors: bix (from Pixel Hop) at (0.33, 0.50); juno (from Pixel Hop) at (0.49, 0.48)
+
+id: pixel-hop-0208
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0208.png
+place: setting=outdoor, light=dark
+visitors: lark (from tiny-mmo) at (0.45, 0.79); rhea (from tiny-mmo) at (0.80, 0.79); lu (from tiny-mmo) at (0.12, 0.79)
+
+id: mp3d-0632
+frame: /home/claude/vision-judge/data/frames/mp3d-0632.png
+place: setting=outdoor, light=lit
+visitors: sumi (from Pixel Hop) at (0.42, 0.61); zed (from Pixel Hop) at (0.59, 0.83)
+
+id: mp3d-0867
+frame: /home/claude/vision-judge/data/frames/mp3d-0867.png
+place: setting=water, light=lit
+visitors: yuki (from Pixel Hop) at (0.62, 0.66)
+
+id: mp3d-0023
+frame: /home/claude/vision-judge/data/frames/mp3d-0023.png
+place: setting=water, light=lit
+visitors: mika (from tiny-mmo) at (0.33, 0.54); nori (from tiny-mmo) at (0.31, 0.84); ozzy (from tiny-mmo) at (0.72, 0.87)
+
+id: mp3d-0702
+frame: /home/claude/vision-judge/data/frames/mp3d-0702.png
+place: setting=underground, light=lit
+visitors: moss (from tiny-mmo) at (0.66, 0.58)
+
+id: mp3d-0061
+frame: /home/claude/vision-judge/data/frames/mp3d-0061.png
+place: setting=indoor, light=lit
+visitors: sol (from Pixel Hop) at (0.87, 0.71); lark (from Pixel Hop) at (0.16, 0.84); fenn (from Pixel Hop) at (0.88, 0.85)
+
+id: pixel-hop-0499
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0499.png
+place: setting=water, light=lit
+visitors: ozzy (from 3D template) at (0.12, 0.79); moss (from 3D template) at (0.59, 0.79); sol (from 3D template) at (0.35, 0.79)
+
+id: pixel-hop-0513
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0513.png
+place: setting=indoor, light=lit
+visitors: pip (from 3D template) at (0.77, 0.79); juno (from 3D template) at (0.59, 0.79); moss (from 3D template) at (0.17, 0.79)
+
+id: pixel-hop-0978
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0978.png
+place: setting=underground, light=lit
+visitors: yuki (from 3D template) at (0.28, 0.79); nell (from 3D template) at (0.83, 0.79); tala (from 3D template) at (0.47, 0.79)
+
+id: pixel-hop-0583
+frame: /home/claude/vision-judge/data/frames/pixel-hop-0583.png
+place: setting=water, light=lit
+visitors: wren (from 3D template) at (0.40, 0.79); moss (from 3D template) at (0.20, 0.79); lu (from 3D template) at (0.82, 0.79)
+
+id: mp3d-0135
+frame: /home/claude/vision-judge/data/frames/mp3d-0135.png
+place: setting=water, light=lit
+visitors: remy (from Pixel Hop) at (0.53, 0.53); rhea (from Pixel Hop) at (0.50, 0.82); kai (from Pixel Hop) at (0.88, 0.57)
+
+id: godot-tiny-mmo-0339
+frame: /home/claude/vision-judge/data/frames/godot-tiny-mmo-0339.png
+place: setting=outdoor, light=dark
+visitors: tala (from Pixel Hop) at (0.48, 0.30); dax (from Pixel Hop) at (0.84, 0.35); juno (from Pixel Hop) at (0.50, 0.57)
+
+id: mp3d-0733
+frame: /home/claude/vision-judge/data/frames/mp3d-0733.png
+place: setting=indoor, light=lit
+visitors: zed (from Pixel Hop) at (0.88, 0.73); nori (from Pixel Hop) at (0.73, 0.77)
