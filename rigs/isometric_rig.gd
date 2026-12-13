@@ -76,9 +76,9 @@ func _run() -> void:
 		cam.position = c; cam.zoom = Vector2(zoom, zoom)
 		add_child(cam); cam.make_current()
 		var lit: bool = j.lit
-		(map.get_node("CanvasModulate") as CanvasModulate).color = Color(1.0, 1.0, 1.0) if lit else Color(0.17, 0.21, 0.36)
+		(map.get_node("CanvasModulate") as CanvasModulate).color = Color(1.0, 1.0, 1.0) if lit else Color(0.24, 0.29, 0.46)
 		for l in lights:
-			(l as PointLight2D).energy = energy[l] * (1.3 if lit else 0.35)
+			(l as PointLight2D).energy = energy[l] * (1.3 if lit else 0.5)
 		await get_tree().process_frame
 		var clear: Array = j.get("clear", [])
 		var npcs := []
@@ -87,7 +87,7 @@ func _run() -> void:
 			var sp2 := _screen(n, size)
 			var near := false
 			for q in clear:
-				if sp2.distance_to(Vector2(q[0], q[1])) < 0.14: near = true
+				if sp2.distance_to(Vector2(q[0], q[1])) < 0.17: near = true
 			if near: (n as CanvasItem).visible = false
 			elif sp2.x > -0.05 and sp2.x < 1.05 and sp2.y > -0.05 and sp2.y < 1.05: npcs.append({"sx": sp2.x, "sy": sp2.y})
 		var figs := []

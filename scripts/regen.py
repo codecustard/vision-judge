@@ -9,10 +9,17 @@ import argparse, json, os, random
 D = os.path.join(os.path.dirname(__file__), '..', 'data')
 
 
-def far(rng, spots, lo, hi, y=None, ylo=None, yhi=None, gap=0.16):
-    for _ in range(500):
+def h3d(y):
+    # on-screen height of a 3D "(you)" plus its tag, by how close to the camera it stands (measured: ~0.25 at y = 0.93)
+    return max(0.08, 0.3 * (y - 0.45) / 0.48)
+
+
+def far(rng, spots, lo, hi, y=None, ylo=None, yhi=None, gap=0.16, h=0.0):
+    """a feet spot whose figure (feet up to h above, tag included) keeps gap from every spot"""
+    for _ in range(2000):
         x = rng.uniform(lo, hi); yy = y if y is not None else rng.uniform(ylo, yhi)
-        if all(((x - a) ** 2 + (yy - b) ** 2) ** 0.5 >= gap for a, b in spots):
+        hh = h(yy) if callable(h) else h
+        if all(((x - a) ** 2 + (b - min(max(b, yy - hh), yy)) ** 2) ** 0.5 >= gap for a, b in spots):
             return round(x, 3), round(yy, 3)
     return None
 
@@ -38,7 +45,7 @@ def main():
             j['tint'] = [round(rng.uniform(0.40, 0.48), 3), round(rng.uniform(0.42, 0.50), 3), round(rng.uniform(0.60, 0.70), 3)] if dark else [round(rng.uniform(0.92, 1), 3)] * 3
             j['cam'] = [round(rng.random(), 4), 0]
             j['zoom'] = round(rng.uniform(2.2, 3.0), 2)
-            me = far(rng, spots, 0.1, 0.9, ylo=0.25, yhi=0.85)
+            me = far(rng, spots, 0.1, 0.9, ylo=0.25, yhi=0.85, gap=0.17, h=0.12)
             for d in j['draw']:
                 if d['name'] == '(you)': d['sx'], d['sy'] = me
             j['clear'] = [list(s) for s in spots]
@@ -51,13 +58,13 @@ def main():
             j['yaw'] = rng.randrange(360)
             j['dist'] = round(rng.uniform(6.5, 9), 2)
             j['height'] = round(rng.uniform(3.0, 4.2), 2)
-            me = far(rng, spots, 0.12, 0.88, y=0.93, gap=0.14)
+            me = far(rng, spots, 0.12, 0.88, ylo=0.55, yhi=0.93, gap=0.17, h=h3d) or far(rng, spots, 0.05, 0.95, ylo=0.5, yhi=0.93, gap=0.155, h=h3d)
             for d in j['draw']:
-                if d['name'] == '(you)': d['sx'], d['sy'] = me
+                if d['name'] == '(you)' and me: d['sx'], d['sy'] = me
         elif a.game == 'godot-isometric':
             j['cam'] = [round(rng.random(), 4), 0]
             j['zoom'] = round(rng.uniform(0.85, 1.1), 2)
-            me = far(rng, spots, 0.1, 0.9, ylo=0.3, yhi=0.85, gap=0.14)
+            me = far(rng, spots, 0.1, 0.9, ylo=0.4, yhi=0.9, gap=0.17, h=0.33)
             for d in j['draw']:
                 if d['name'] == '(you)': d['sx'], d['sy'] = me
         elif a.game == 'mp3d':
@@ -66,11 +73,11 @@ def main():
             j['yaw'] = rng.randrange(360)
             j['dist'] = round(rng.uniform(7, 10), 2)
             j['height'] = round(rng.uniform(3.0, 4.5), 2)
-            me = far(rng, spots, 0.12, 0.88, y=0.93, gap=0.14)
+            me = far(rng, spots, 0.12, 0.88, ylo=0.55, yhi=0.93, gap=0.17, h=h3d) or far(rng, spots, 0.05, 0.95, ylo=0.5, yhi=0.93, gap=0.155, h=h3d)
             for d in j['draw']:
-                if d['name'] == '(you)': d['sx'], d['sy'] = me
+                if d['name'] == '(you)' and me: d['sx'], d['sy'] = me
         else:  # pixel-hop: our player stands at a chosen screen spot, away from every visitor spot
-            me = far(rng, spots, 0.1, 0.9, y=0.79, gap=0.14) or far(rng, spots, 0.04, 0.96, y=0.79, gap=0.125)
+            me = far(rng, spots, 0.1, 0.9, y=0.79, gap=0.17) or far(rng, spots, 0.04, 0.96, y=0.79, gap=0.155)
             j['me_screen'] = me[0] if me else 0.5
         out.append(j)
     with open(jp, 'w') as f:

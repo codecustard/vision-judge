@@ -90,7 +90,7 @@ func _run() -> void:
 			var sp2 := _screen(n, size)
 			var near := false
 			for q in clear:
-				if sp2.distance_to(Vector2(q[0], q[1])) < 0.14: near = true
+				if sp2.distance_to(Vector2(q[0], q[1])) < 0.17: near = true
 			if near: n.queue_free()
 			elif sp2.x > -0.05 and sp2.x < 1.05 and sp2.y > -0.05 and sp2.y < 1.05:
 				npcs.append({"sx": sp2.x, "sy": sp2.y})

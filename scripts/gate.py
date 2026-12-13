@@ -7,7 +7,7 @@ Checks (screen fractions of a 960x540 frame):
   tag       name tag centred over its figure: |dx| <= 0.06 and just above it (2D: within 0.25 of its centre;
             3D: above the head by at most 0.6 of the figure's on-screen height)   (rig v2 logs only)
   void      tiny-mmo: <= 8% of pixels are the empty-map grey (77,77,77); godot-isometric: the map covers >= 95% of the view
-  clear     no other figure ("(you)" player, game NPC) within 0.12 of any spot the note names
+  clear     no other figure ("(you)" player from feet to name tag, game NPC) within 0.15 of any spot the note names (the label tolerance)
   inside    drawn visitors within 0.02..0.98 of the frame
 
   python3 scripts/gate.py [--games mp3d,...] [--out data/gate.json]
@@ -17,6 +17,12 @@ import cv2, numpy as np
 
 D = os.path.join(os.path.dirname(__file__), '..', 'data')
 W, H = 960, 540
+
+
+def seg_dist(x, y, sx, feet_y, top_y):
+    """distance from (x, y) to the vertical segment x = sx, top_y <= y <= feet_y"""
+    cy = min(max(y, top_y), feet_y)
+    return ((x - sx) ** 2 + (y - cy) ** 2) ** 0.5
 
 
 def check(note, job, log, img):
@@ -44,14 +50,20 @@ def check(note, job, log, img):
         void = np.all(img[::4, ::4] == (77, 77, 77), axis=2).mean()
         if void > 0.08: fails.append('void')
     if note['game'] == 'godot-isometric' and log.get('coverage', 0) < 0.95: fails.append('void')
-    others = [(d['sx'], d['sy']) for d in log['drawn'] if d['name'] == '(you)']
-    if 'me' in log: others.append((log['me'], 0.79))
+    # other figures, each as a vertical segment from its feet up to its name tag (a near-camera "(you)" is tall:
+    # its body and tag can cover a spot even when its feet are far from it)
+    others = []
+    for d in log['drawn']:
+        if d['name'] != '(you)': continue
+        top = d.get('tag', d.get('head', d.get('figure', [d['sx'], d['sy']])))
+        others.append((d['sx'], d['sy'], min(d['sy'], top[1])))
+    if 'me' in log: others.append((log['me'], 0.79, 0.79))
     elif note['game'] == 'pixel-hop':  # v1 logs: recompute where our player stood
         meX = min(max(job['me'] * log['W'], 40), log['W'] - 40)
-        others.append(((meX - log['camX']) / 320, 0.79))
-    others += [(n['sx'], n['sy']) for n in log.get('npcs', [])]
+        others.append(((meX - log['camX']) / 320, 0.79, 0.79))
+    others += [(n['sx'], n['sy'], n['sy']) for n in log.get('npcs', [])]
     for v in note['visitors']:
-        if any(((v['x'] - a) ** 2 + (v['y'] - b) ** 2) ** 0.5 < 0.12 for a, b in others):
+        if any(seg_dist(v['x'], v['y'], a, b, t) < 0.15 for a, b, t in others):
             fails.append('clear'); break
     return sorted(set(fails))
 
