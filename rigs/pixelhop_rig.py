@@ -24,7 +24,10 @@ async (job) => {
   // camera: our player in the middle unless at an edge; for water places, look at the water
   let meX = job.me * W;
   const water = (place.things ?? []).find((t) => t.is === 'water' && t.at);
-  if (job.water && water) meX = along(water.at) * W;
+  if (job.me_screen != null) {
+    // put our player at a chosen screen spot: left half -> camera at the level's left edge, right half -> right edge
+    meX = job.me_screen < 0.5 || W <= LW ? job.me_screen * LW : W - (1 - job.me_screen) * LW;
+  } else if (job.water && water) meX = along(water.at) * W;
   meX = Math.min(Math.max(meX, 40), W - 40); // off the level's edge exits, or the game travels
   const camX = Math.min(Math.max(0, meX - LW / 2), Math.max(0, W - LW));
   P.me.x = meX; P.me.vy = 0;
@@ -45,7 +48,7 @@ async (job) => {
   Object.assign(ov.style, { position: 'fixed', left: c.left + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px',
     background: 'rgba(6,8,24,0.72)', pointerEvents: 'none', display: job.overlay ? 'block' : 'none', zIndex: 5 });
   for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
-  return { drawn, place: s.place, camX, W, axis };
+  return { drawn, place: s.place, camX, W, axis, me: (P.me.x - camX) / LW };
 }
 """
 
@@ -90,7 +93,7 @@ def main():
                 canvas = pg.locator('main canvas')
                 box = canvas.bounding_box()
                 pg.screenshot(path=j['out'], clip=box)
-                lf.write(json.dumps({'id': j['id'], 'drawn': info['drawn'], 'place': info['place'], 'camX': info['camX'], 'W': info['W']}) + '\n')
+                lf.write(json.dumps({'id': j['id'], 'drawn': info['drawn'], 'place': info['place'], 'camX': info['camX'], 'W': info['W'], 'me': info['me']}) + '\n')
                 lf.flush()
             pg.close()
         br.close()

@@ -16,6 +16,7 @@ D = os.path.join(os.path.dirname(__file__), '..', 'data')
 
 def main():
     out, bad = [], 0
+    excluded = json.load(open(f'{D}/excluded.json')) if os.path.exists(f'{D}/excluded.json') else {}
     for g in GAMES:
         notes = {n['id']: n for n in map(json.loads, open(f'{D}/jobs/{g}.notes.jsonl'))}
         jobs = {j['id']: j for j in map(json.loads, open(f'{D}/jobs/{g}.jobs.jsonl'))}
@@ -26,6 +27,7 @@ def main():
         n = len(order)
         split = {i: ('train' if k < 0.7 * n else 'val' if k < 0.85 * n else 'test') for k, i in enumerate(order)}
         for i in ids:
+            if i in excluded: continue
             note, job, log = notes[i], jobs[i], logs.get(i)
             if log is None or not os.path.exists(job['out']):
                 bad += 1; continue

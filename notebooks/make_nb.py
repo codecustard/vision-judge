@@ -26,15 +26,16 @@ code("""
 # The private dataset: 24 parts in the owner's Drive, link-shared only while this cell downloads them (no Drive sign-in).
 # The data is not in this repo; to rerun elsewhere, bring your own copy (see the README).
 import os, glob, hashlib, subprocess, requests
-PARTS = open('/content/parts.txt').read().split()  # the 24 Drive file ids; written in the Colab session only, never committed
+LINES = open('/content/parts.txt').read().split()  # line 1: sha256 of the zip; then the Drive file ids (session only, never committed)
+SHA, PARTS = LINES[0], LINES[1:]
 D = '/content'; os.makedirs(f'{D}/out', exist_ok=True)
 with open('/content/vjdata.zip', 'wb') as out:
     for i, fid in enumerate(PARTS):
         r = requests.get('https://drive.usercontent.google.com/download', params={'id': fid, 'export': 'download', 'confirm': 't'}, timeout=120)
-        r.raise_for_status(); assert len(r.content) in (6500000, 1528832), (i, len(r.content), r.text[:200])
+        r.raise_for_status(); assert not r.content[:15].lower().startswith(b'<!doctype html'), (i, r.text[:200])
         out.write(r.content)
 h = hashlib.sha256(open('/content/vjdata.zip', 'rb').read()).hexdigest(); print(h)
-assert h == '432f183ccadc2b50fb724a005d94088ca5cc67edcae8aaaf1206388023a2b11e', 'zip checksum mismatch'
+assert h == SHA, 'zip checksum mismatch'
 subprocess.run(['unzip', '-q', '-o', '/content/vjdata.zip', '-d', '/content'], check=True)
 print('DATA READY')
 """)

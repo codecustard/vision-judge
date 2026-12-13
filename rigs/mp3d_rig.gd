@@ -4,6 +4,7 @@ extends Node3D
 
 var jobs: Array = []
 var log_path := ""
+var robot_h := 1.3
 var robot: PackedScene
 var tex_dark: Texture2D
 var tex_orange: Texture2D
@@ -16,6 +17,16 @@ func _ready() -> void:
 	robot = load("res://assets/characters/player/3DGodotRobot.glb")
 	tex_dark = load("res://assets/environment/textures/prototype_dark.png")
 	tex_orange = load("res://assets/environment/textures/prototype_orange.png")
+	var probe: Node3D = robot.instantiate()
+	add_child(probe)
+	var top := 0.0
+	for m in probe.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var bb := mi.global_transform * mi.get_aabb()
+		top = max(top, bb.end.y)
+	robot_h = top if top > 0.3 else 1.3
+	probe.queue_free()
+	print("robot height ", robot_h)
 	_run()
 
 func _mat(tex: Texture2D, tint: Color) -> StandardMaterial3D:
@@ -59,10 +70,10 @@ func _build(j: Dictionary, cam: Camera3D) -> Node3D:
 		sky.sky_material = sm; env.sky = sky
 		env.background_mode = Environment.BG_SKY
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		env.ambient_light_energy = 1.0 if lit else 0.35
+		env.ambient_light_energy = 1.0 if lit else 0.5
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = Vector3(-50, j.sun, 0)
-		sun.light_energy = 1.15 if lit else 0.18
+		sun.light_energy = 1.15 if lit else 0.5
 		sun.light_color = Color(1, 0.94, 0.84) if lit else Color(0.5, 0.6, 1)
 		root.add_child(sun)
 		if setting == "water":
@@ -73,17 +84,17 @@ func _build(j: Dictionary, cam: Camera3D) -> Node3D:
 	else:
 		env.background_mode = Environment.BG_COLOR
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		var h := 6.0
+		var h := 8.0
 		var lc: Color
 		if setting == "indoor":
 			env.background_color = Color(0.1, 0.08, 0.06)
-			env.ambient_light_color = Color(1, 0.9, 0.75); env.ambient_light_energy = 0.6 if lit else 0.12
+			env.ambient_light_color = Color(1, 0.9, 0.75); env.ambient_light_energy = 0.7 if lit else 0.2
 			_enclose(root, center, _mat(tex_orange, Color(1, 0.95, 0.85)), _mat(tex_dark, Color(1, 1, 1)), h)
 			lc = Color(1, 0.85, 0.6)
-		else:  # underground: low rock vault, earthy
-			h = 4.5
+		else:  # underground: rock vault, earthy (ceiling well above the camera)
+			h = 8.0
 			env.background_color = Color(0.03, 0.02, 0.015)
-			env.ambient_light_color = Color(0.6, 0.45, 0.3); env.ambient_light_energy = 0.6 if lit else 0.12
+			env.ambient_light_color = Color(0.6, 0.45, 0.3); env.ambient_light_energy = 0.7 if lit else 0.4
 			var rock := _mat(tex_dark, Color(0.45, 0.32, 0.22))
 			_enclose(root, center, rock, rock, h)
 			for k in 10:  # rock pillars along the walls only, so they never hide a visitor
@@ -130,10 +141,15 @@ func _run() -> void:
 				lab.text = v.tag; lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				lab.pixel_size = 0.006; lab.font_size = 48; lab.outline_size = 10
 				lab.no_depth_test = true
-				lab.position = p + Vector3(0, 2.3, 0)
+				lab.position = p + Vector3(0, robot_h + 0.3, 0)
 				root.add_child(lab)
 			var feet := cam.unproject_position(p)
-			drawn.append({"name": v.name, "sx": feet.x / size.x, "sy": feet.y / size.y})
+			var head := cam.unproject_position(p + Vector3(0, robot_h, 0))
+			var e := {"name": v.name, "sx": feet.x / size.x, "sy": feet.y / size.y, "figure": [feet.x / size.x, (feet.y + head.y) / 2 / size.y], "head": [head.x / size.x, head.y / size.y]}
+			if v.get("tag", "") != "":
+				var tp := cam.unproject_position(p + Vector3(0, robot_h + 0.3, 0))
+				e["tag"] = [tp.x / size.x, tp.y / size.y]
+			drawn.append(e)
 		for _i in 4:
 			await RenderingServer.frame_post_draw
 		vp.get_texture().get_image().save_png(j.out)
