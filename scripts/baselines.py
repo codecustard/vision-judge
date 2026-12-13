@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
 D = os.path.join(os.path.dirname(__file__), '..', 'data')
-GAMES = ['pixel-hop', 'godot-tiny-mmo', 'mp3d']
+GAMES = ['pixel-hop', 'godot-tiny-mmo', 'mp3d', 'kenney-platformer', 'godot-isometric']
 SETS = ['outdoor', 'indoor', 'underground', 'water']
 
 

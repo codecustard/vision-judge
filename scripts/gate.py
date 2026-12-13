@@ -3,10 +3,10 @@
 
 Checks (screen fractions of a 960x540 frame):
   black     frame mean luminance >= 15
-  visible   every drawn visitor's figure stands out: grey std >= 8 in a box around it
+  visible   every drawn visitor's figure stands out: grey std >= 8 in a box around it (60x80 px, or sized to a big 2D figure)
   tag       name tag centred over its figure: |dx| <= 0.06 and just above it (2D: within 0.25 of its centre;
             3D: above the head by at most 0.6 of the figure's on-screen height)   (rig v2 logs only)
-  void      tiny-mmo: <= 8% of pixels are the empty-map grey (77,77,77)
+  void      tiny-mmo: <= 8% of pixels are the empty-map grey (77,77,77); godot-isometric: the map covers >= 95% of the view
   clear     no other figure ("(you)" player, game NPC) within 0.12 of any spot the note names
   inside    drawn visitors within 0.02..0.98 of the frame
 
@@ -27,7 +27,11 @@ def check(note, job, log, img):
     for d in vis:
         fx, fy = d.get('figure', [d['sx'], d['sy'] - (0.04 if note['game'] == 'pixel-hop' else 0)])
         x, y = int(fx * W), int(fy * H)
-        box = g[max(0, y - 40):y + 40, max(0, x - 30):x + 30]
+        # box around the figure: 60x80 px, or bigger for big 2D figures (feet logged below the figure's centre),
+        # so it reaches the figure's outline and not just its flat-coloured middle
+        fh = 2 * (d['sy'] - fy) * H if 'figure' in d and 'head' not in d else 0
+        bh, bw = int(max(40, 0.6 * fh)), int(max(30, 0.45 * fh))
+        box = g[max(0, y - bh):y + bh, max(0, x - bw):x + bw]
         if box.size == 0 or box.std() < 8: fails.append('visible')
         if not (0.02 <= d['sx'] <= 0.98 and 0.02 <= d['sy'] <= 0.98): fails.append('inside')
         if 'tag' in d:
@@ -39,6 +43,7 @@ def check(note, job, log, img):
     if note['game'] == 'godot-tiny-mmo':
         void = np.all(img[::4, ::4] == (77, 77, 77), axis=2).mean()
         if void > 0.08: fails.append('void')
+    if note['game'] == 'godot-isometric' and log.get('coverage', 0) < 0.95: fails.append('void')
     others = [(d['sx'], d['sy']) for d in log['drawn'] if d['name'] == '(you)']
     if 'me' in log: others.append((log['me'], 0.79))
     elif note['game'] == 'pixel-hop':  # v1 logs: recompute where our player stood
@@ -53,7 +58,7 @@ def check(note, job, log, img):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--games', default='pixel-hop,godot-tiny-mmo,mp3d')
+    ap.add_argument('--games', default='pixel-hop,godot-tiny-mmo,mp3d,kenney-platformer,godot-isometric')
     ap.add_argument('--out', default=os.path.join(D, 'gate.json'))
     a = ap.parse_args()
     res, summary = {}, {}

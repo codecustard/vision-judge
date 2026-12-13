@@ -45,6 +45,21 @@ def main():
             if a.attempt >= 3:  # a map too small to fill the view: another map of the same setting
                 import sys; sys.path.insert(0, os.path.dirname(__file__)); from gen import TM_MAPS
                 j['map'] = 'res://source/common/gameplay/maps/maps/' + rng.choice(TM_MAPS[n['intended']['drawn_place']['setting']])
+        elif a.game == 'kenney-platformer':
+            j['sun'] = rng.randrange(360)
+            j['cx'], j['cz'] = round(rng.uniform(-20, 20), 2), round(rng.uniform(-20, 20), 2)
+            j['yaw'] = rng.randrange(360)
+            j['dist'] = round(rng.uniform(6.5, 9), 2)
+            j['height'] = round(rng.uniform(3.0, 4.2), 2)
+            me = far(rng, spots, 0.12, 0.88, y=0.93, gap=0.14)
+            for d in j['draw']:
+                if d['name'] == '(you)': d['sx'], d['sy'] = me
+        elif a.game == 'godot-isometric':
+            j['cam'] = [round(rng.random(), 4), 0]
+            j['zoom'] = round(rng.uniform(0.85, 1.1), 2)
+            me = far(rng, spots, 0.1, 0.9, ylo=0.3, yhi=0.85, gap=0.14)
+            for d in j['draw']:
+                if d['name'] == '(you)': d['sx'], d['sy'] = me
         elif a.game == 'mp3d':
             j['sun'] = rng.randrange(360)
             j['cx'], j['cz'] = round(rng.uniform(-25, 25), 2), round(rng.uniform(-25, 25), 2)

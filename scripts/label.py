@@ -10,7 +10,7 @@ place check: ok when what the rig drew (setting + light) is what the record says
 import json, os, random
 
 TOL = 0.15
-GAMES = ['pixel-hop', 'godot-tiny-mmo', 'mp3d']
+GAMES = ['pixel-hop', 'godot-tiny-mmo', 'mp3d', 'kenney-platformer', 'godot-isometric']
 D = os.path.join(os.path.dirname(__file__), '..', 'data')
 
 
