@@ -1,35 +1,40 @@
-# Results, Dec 12, 2026
+# Results, Dec 12, 2026 (corrected re-run)
 
-> **Numbers under correction (Dec 12):** some 3D-template frames were near-black; re-render and re-run in progress.
+Every number here comes from the re-rendered set. Every frame passed an automatic quality gate (`scripts/gate.py`) before any score was computed. The first numbers were posted earlier the same day and are now withdrawn: see [What changed](#what-changed) at the end.
 
-## Step 3: small VLM (Qwen/Qwen3.5-2B, Apache 2.0), free Colab T4
-Zero-shot, then LoRA (r = 16, 16.8M trainable params, 1 epoch, fp16) on the **Pixel Hop + 3D template** train split (1,400 frames, 40 min).
-Tested on 300 in-game test frames (those two games) and 300 frames of **godot-tiny-mmo, never seen in training**. Notebook: `notebooks/vlm_colab.ipynb`.
+## Small VLM (Qwen/Qwen3.5-2B, Apache 2.0), free Colab T4
+Zero-shot first, then LoRA. The LoRA settings: r = 16, 16.8M trainable params, 1 epoch, fp16, seed 0. It was trained on the **Pixel Hop + 3D template** train split: 1,396 frames, 36 min.
+- Tested on 300 in-game test frames from those two games.
+- Also tested on 300 frames of **godot-tiny-mmo, which was never seen in training**.
+- Notebook: `notebooks/vlm_colab.ipynb`. Predictions: `results/colab-rerun-2026-12-12/`.
 
 | | n | Place | Visitors | Both right |
 |---|---|---|---|---|
-| Qwen3.5-2B zero-shot, in-game | 300 | 62.7% (57.1–67.9) | 52.0% (46.4–57.6) | 32.3% (27.3–37.8) |
-| Qwen3.5-2B zero-shot, held-out tiny-mmo | 300 | 61.3% (55.7–66.7) | 49.7% (44.0–55.3) | 31.3% (26.3–36.8) |
-| **Qwen3.5-2B + LoRA, in-game** | 300 | **97.3% (94.8–98.6)** | **94.7% (91.5–96.7)** | **92.7% (89.1–95.1)** |
-| **Qwen3.5-2B + LoRA, held-out tiny-mmo** | 300 | 83.3% (78.7–87.1) | 67.0% (61.5–72.1) | **59.7% (54.0–65.1)** |
-| CLIP probe, held-out tiny-mmo (for comparison) | 1,000 | 62.8% | 25.9% | 16.6% |
+| Qwen3.5-2B zero-shot, in-game | 300 | 62.3% (56.7–67.6) | 52.0% (46.4–57.6) | 31.7% (26.7–37.1) |
+| Qwen3.5-2B zero-shot, held-out tiny-mmo | 300 | 59.3% (53.7–64.7) | 50.3% (44.7–56.0) | 31.0% (26.0–36.4) |
+| **Qwen3.5-2B + LoRA, in-game** | 300 | **98.7% (96.6–99.5)** | **96.0% (93.1–97.7)** | **94.7% (91.5–96.7)** |
+| **Qwen3.5-2B + LoRA, held-out tiny-mmo** | 300 | 81.7% (76.9–85.6) | 92.7% (89.1–95.1) | **75.3% (70.2–79.9)** |
+| CLIP probe, held-out tiny-mmo (for comparison) | 1,000 | 61.6% | 55.0% | 33.2% |
 
-- **Against the frontier judge, same frames:** 120 in-game frames both runs judged. LoRA got both checks right on 92.5% (86.4–96.0); the frontier got 85.0% (77.5–90.3). They agree on place for 90.8% of those frames and on visitors for 90.8%.
-- **Held-out game:** 59.7% vs the CLIP probe's 16.6% (majority 26%). It transfers, but it is still well below in-game.
-  - Visitors by true label: ok 70%, missing 65%, misplaced 63%.
-  - Place: catches 93% of wrong settings and 98% of wrong light, but flags 28% of correct tiny-mmo frames as wrong.
-- **In-game misses:** mostly `misplaced` (83% recall); on the 3D template, both checks are right on 89.3% of frames.
-- **Latency on the T4:** 0.92 s per frame, batch 4. The T4 has no fast linear-attention kernels, so this falls back to plain PyTorch. On a 2-core cloud CPU (bf16, base model, smoke test): about 12 s per frame. Not measured on the Mac.
-- **Cost:** $0. Free Colab: 40 min of training plus about 20 min of evaluation.
-- **Not saved:** the adapter is in the Colab session only; it is lost when the runtime resets.
+- **Against the frontier judge on the same frames:** both runs judged 120 in-game frames.
+  - The LoRA got both checks right on 93.3% (87.4–96.6); the frontier got 91.7% (85.3–95.4). The intervals overlap, so this is a tie, not a win.
+  - They agree on place for 93.3% of those frames and on visitors for 93.3%.
+  - Where they differ: the frontier is better on visitors (99.2% vs 94.2%) and the LoRA on place (99.2% vs 92.5%).
+- **In-game, by game:** Pixel Hop 97.3% (93.3–99.0), 3D template 92.0% (86.5–95.4), both n = 150.
+- **In-game misses:** mostly `misplaced` (85.9% recall, n = 71); `missing` 100%, `ok` 98.7%.
+- **Held-out tiny-mmo:**
+  - Visitors are now mostly right: ok 96.7%, missing 100%, misplaced 76.1% (n = 71).
+  - The place check is the weak part. It catches 89.0% of wrong settings and 78.1% of wrong light. It also flags 20.8% of correct tiny-mmo frames as the wrong place.
+- **Latency on the T4:** 0.89 s per frame, batch 4. The T4 has no fast linear-attention kernels, so this runs on the plain-PyTorch fallback. Not measured on a laptop CPU yet.
+- **Cost:** $0. Free Colab: 36 min of training plus about 20 min of evaluation.
 
-# Dataset + baselines (step 1–2)
+# Dataset + baselines
 
-Task: one game screenshot + a short note (what the place is, which visitors should be visible and where).
-Two answers: **visitors** `ok / missing / misplaced`, **place** `ok / wrong`. Rubric: [judge/brief.md](judge/brief.md).
+Task: one game screenshot and a short note. The note says what the place is and which visitors should be visible and where.
+Two answers: **visitors** `ok / missing / misplaced`, and **place** `ok / wrong`. Rubric: [judge/brief.md](judge/brief.md).
 
 ## Dataset
-3,000 frames, 960×540, 1,000 per game. Private (other games' art); only code and numbers are here.
+2,996 frames at 960×540, about 1,000 per game. The frames are private (other games' art); only code and numbers are here.
 
 | Game | View | Drawn by | Settings drawn |
 |---|---|---|---|
@@ -37,61 +42,134 @@ Two answers: **visitors** `ok / missing / misplaced`, **place** `ok / wrong`. Ru
 | godot-tiny-mmo (our fork @ f4ed04f; art by permission) | top-down 2D | Godot 4.7 rig on the game's own maps + character sprites | outdoor (4 maps), indoor (6), underground (2); no water |
 | Godot 3D Multiplayer Template (@ 51b2614) | 3D | Godot 4.7 rig on the template's arena, textures, robot | outdoor, indoor, underground, water (rooms built by the rig from the template's textures) |
 
-**Labels come from the rigs' draw logs, not a model.** The note comes from a real world record (24 places in 6 records; `meaning()` gives setting, night → dark). The rig then draws either what the record says or a broken version, and logs what it drew where.
+**Labels come from the rigs' draw logs, not a model.**
+- The note comes from a real world record: 24 places in 6 records. `meaning()` gives the setting, and night means dark.
+- The rig then draws either what the record says or a broken version, and logs what it drew where.
 
 Broken cases, made on purpose:
-- visitors: hide one (`missing`), or move one ≥ 0.3 of the frame away (`misplaced`); ok if each drawn visitor is within 0.15 of its spot.
-- place: draw another setting, or flip lit ↔ dark.
+- **Visitors:** hide one (`missing`), or move one at least 0.3 of the frame away (`misplaced`). A frame is `ok` if each drawn visitor is within 0.15 of its spot.
+- **Place:** draw another setting, or flip lit ↔ dark.
 
 | Label | Pixel Hop | tiny-mmo | 3D template |
 |---|---|---|---|
-| visitors ok / missing / misplaced | 526 / 235 / 239 | 503 / 260 / 237 | 509 / 231 / 260 |
-| place ok / wrong setting / wrong light | 475 / 308 / 217 | 500 / 299 / 201 | 485 / 312 / 203 |
+| visitors ok / missing / misplaced | 526 / 235 / 235 | 503 / 260 / 237 | 509 / 231 / 260 |
+| place ok / wrong setting / wrong light | 473 / 307 / 216 | 500 / 299 / 201 | 485 / 312 / 203 |
 
-1–3 visitors per frame (575 / 1,236 / 1,189). Each frame also has the camera player tagged `(you)`, and tiny-mmo maps keep their own NPCs (distractors).
-Log-derived visitor labels matched the intended fault on 3,000/3,000.
+- 1–3 visitors per frame (575 / 1,236 / 1,185).
+- Each frame also has the camera player tagged `(you)`, and tiny-mmo maps keep their own NPCs as distractors. Both are kept clear of the note's spots.
+- Log-derived visitor labels matched the intended fault on 2,996/2,996.
 
-**Splits:** per game 70/15/15 (2,100 train / 450 val / 450 test). **Held-out game:** train on two games, test on all 1,000 frames of the third (all three folds reported).
+**Frame-quality gate.** `scripts/gate.py` runs on every frame and fails the build if any check fails:
+- `black`: the frame's mean is below 15.
+- `visible`: a visitor's figure box is flat (grey std below 8).
+- `tag`: a name tag is not over its figure.
+- `void`: tiny-mmo shows more than 8% of the empty grey around the map.
+- `clear`: the player or an NPC is within 0.12 of a note spot.
+- `inside`: a visitor is drawn off-screen.
+
+Gate counts:
+- After the fix: **0 rejected** in all three games.
+- Excluded: 4 crowded Pixel Hop train frames, where no free spot for the player existed.
+- Pixel Hop's name tags are drawn by the game itself, and its log has no tag position, so the `tag` check doesn't run there.
+
+**Splits:** per game 70/15/15 (2,096 train / 450 val / 450 test).
+**Held-out game:** train on two games and test on all frames of the third. All three folds are reported.
 
 ## Baselines, in-game test (n = 450; 95% Wilson CIs)
 
 | Method | Place | Visitors (3-way) | Both right |
 |---|---|---|---|
-| Majority class | 52.0% (47.4–56.6) | 52.2% (47.6–56.8) | 30.0% |
-| Color histogram + logistic regression | 97.8% (96.0–98.8) | 62.4% (57.9–66.8) | 61.3% |
-| **CLIP ViT-B/32 linear probe** | **99.3% (98.1–99.8)** | **80.7% (76.8–84.0)** | **80.0% (76.1–83.4)** |
+| Majority class | 52.0% (47.4–56.6) | 52.2% (47.6–56.8) | 30.0% (25.9–34.4) |
+| Color histogram + logistic regression | 99.3% (98.1–99.8) | 72.9% (68.6–76.8) | 72.4% (68.1–76.4) |
+| **CLIP ViT-B/32 linear probe** | **99.8% (98.8–100)** | **81.3% (77.5–84.7)** | **81.3% (77.5–84.7)** |
 
-CLIP probe, visitors by true label: ok 98.7%, missing 60.0%, misplaced 61.9%. It sees a figure on its spot well; it can't tell "one is gone" from "one moved".
+- **CLIP probe, visitors by true label:** ok 99.1%, missing 60.0%, misplaced 63.8%. It sees a figure on its spot well. It can't tell "one is gone" from "one moved".
+- **Color histogram, place 99.3%:** within one game, the place check mostly comes down to learning that game's palette per setting.
 
 ## Frontier judge vs CLIP probe, same 180 test frames (60 per game)
 
 | | Place | Visitors | Both right |
 |---|---|---|---|
-| **Frontier judge** (Claude Opus 5.5, cold, fixed rubric) | 91.7% (86.7–94.9) | **95.0% (90.8–97.3)** | **87.2% (81.6–91.3)** |
-| CLIP probe | **99.4% (96.9–99.9)** | 80.0% (73.6–85.2) | 79.4% (73.0–84.7) |
+| **Frontier judge** (Claude Opus 5.5, cold, fixed rubric) | 92.2% (87.4–95.3) | **98.9% (96.0–99.7)** | **91.1% (86.0–94.5)** |
+| CLIP probe | **99.4% (96.9–99.9)** | 81.7% (75.4–86.6) | 81.7% (75.4–86.6) |
 
-- Frontier visitors by label: ok 93.5%, missing 100%, misplaced 92.3%. 7 of its 9 visitor errors are on the 3D template (small, far robots → "missing").
-- Frontier place errors (15): mostly indoor vs underground in the 3D rig's rooms (both are boxes of the same textures), and Pixel Hop "water" records drawn as a cave with a pool. These are partly the rig's fault: the setting taxonomy is ambiguous there.
-- Agreement frontier ↔ probe: place 91.1%, visitors 76.1%.
+- **Frontier visitors by label:** ok 97.8%, missing 100%, misplaced 100%.
+- **Frontier place:** 98.9% on correct frames. It catches 84.5% of wrong settings and 85.7% of wrong light.
+  - Most of its place errors are indoor vs underground in the 3D rig's rooms, where both are boxes of the same textures.
+  - Another kind: Pixel Hop "water" records drawn as a cave with a pool.
+  - Both are partly the rig's fault: the setting categories are fuzzy there.
+- **Agreement frontier ↔ probe:** place 91.7%, visitors 80.6%.
 
 ## Held-out game (the honest generalization number)
 
-| Held out | CLIP place | CLIP visitors | Both | Histogram both | Majority both |
+| Held out | CLIP place | CLIP visitors | CLIP both | Histogram both | Majority both |
 |---|---|---|---|---|---|
-| Pixel Hop (n = 1,000) | 65.1% (62.1–68.0) | 52.4% (49.3–55.5) | 33.0% | 19.6% | 26.8% |
-| tiny-mmo (n = 1,000) | 62.8% (59.8–65.7) | 25.9% (23.3–28.7) | 16.6% | 18.2% | 26.2% |
-| 3D template (n = 1,000) | 59.0% (55.9–62.0) | 55.4% (52.3–58.5) | 32.7% | 29.2% | 26.5% |
+| Pixel Hop (n = 996) | 68.7% | 41.9% | 26.4% | 24.6% | 26.9% |
+| tiny-mmo (n = 1,000) | 61.6% | 55.0% | 33.2% | 19.6% | 24.1% |
+| 3D template (n = 1,000) | 56.7% | 57.2% | 31.6% | 32.3% | 26.5% |
 
-**The probe does not transfer.** On a game it hasn't seen it is near or below majority. In-game, 97.8% for a color histogram on the place check says the in-game number is mostly "learn this game's palette per setting". The frontier judge needs no training per game.
+**The CLIP probe does not transfer:** on a game it hasn't seen, it is near majority. The LoRA does much better on held-out tiny-mmo (75.3%), but that is one fold. The other two folds were not trained, because each fold is about 1 h of free GPU.
 
 ## Cost and latency
-- **Frontier judge:** ~103k tokens per 30-frame agent run (≈ 3.4k tokens per frame, agent overhead included); 60–73 s per 30 frames (≈ 2.2 s per frame, 6 agents in parallel). At list price ($4 / M input, $20 / M output) that is roughly **$14 per 1,000 judgments** as run here; a plain single API call per frame (≈ 1k image + rubric tokens) would be about $5 per 1,000. Estimate, not a bill. Run twice (see below): ~1.23M tokens total.
-- **CLIP probe:** 0.036 s per image on this 2-core cloud CPU (≈ 0.11 s per frame: the frame + ~2.2 visitor crops); logistic regression is free. Not measured on Emmanuel's Mac yet. Cost ≈ $0.
+- **Frontier judge, this run:**
+  - About 617k tokens for 180 frames (6 agents × 30 frames), roughly $2.5 at list price ($4 / M input, $20 / M output).
+  - Per frame: about 3.4k tokens and about 2.2 s, agent overhead included. That is roughly $14 per 1,000 judgments as run here.
+  - A single plain API call per frame would be about $5 per 1,000.
+  - These are estimates, not a bill. All three frontier runs so far total about 1.85M tokens.
+- **CLIP probe:** 0.036 s per image on a 2-core cloud CPU. That is about 0.11 s per frame: the frame plus about 2.2 visitor crops. Cost ≈ $0.
+- **LoRA:** 0.89 s per frame on a free T4, $0.
 
-## What went wrong, and fixes
-- First render had two rig bugs, found by reading the judge's "false alarms": Pixel Hop reused visitor ids, so the game eased figures from the previous frame's spot; the 3D rig's dark scenes (and some lit caves) were pitch black. Both fixed, both games re-rendered, all numbers above are from the fixed set. The first judge run (on the buggy frames) is kept in `judge/out_v1/` and not used.
-- Couldn't reuse Continuum's `capture` step: the integrated game forks (with the bridges) live only in the Continuum session's private outputs. The rigs here draw visitors the way those bridges do (sprite/robot + name tag), but they are not the bridges.
-- Label noise left: occlusion isn't checked (a robot behind a wall still counts as shown); tiny-mmo has 2 underground maps only.
+## What changed
+**The first numbers, posted earlier on Dec 12, are withdrawn.** They were computed on frames with rig bugs.
 
-## Next (step 3, needs Emmanuel)
-Small VLM zero-shot then LoRA on a free GPU notebook (Kaggle/Colab, he signs in). Targets to beat: frontier 87% both-right in-game, and the held-out game (where the probe falls to ~17–33%).
+**How it was found.** After the first Colab run, a look at sample frames showed problems:
+- About a quarter of the 3D-template frames were near-black (262 of 1,000 by the gate's threshold).
+- Many tiny-mmo frames had the camera at the map's edge, showing empty grey.
+- tiny-mmo name tags sat off their figures, because of transparent padding in the sprites.
+
+An earlier write-up said both bugs had been fixed. It was wrong: the 3D fix had been checked on 12 frames, not all 1,000. This time every frame was checked by an automatic gate.
+
+**The fixes:**
+- **3D template:** the camera (up to 5.5 m) sat above the 4.5 m cave ceiling. The ceilings are now at 8 m, and dark scenes are lit enough to read.
+- **tiny-mmo:**
+  - The camera searches for a spot that keeps the map covering at least 97% of the frame.
+  - Tags are children of the sprite, placed over its visible top.
+  - NPCs near the note's spots are removed.
+- **Pixel Hop:**
+  - The player is kept away from the note spots.
+  - It has a fresh id each frame, so figures don't ease in from the previous frame.
+- **Labels and notes did not change.** Only camera, tint and player spot were re-sampled for rejected frames (`scripts/regen.py`), then re-rendered until the gate passed.
+
+**Gate rejections, before → after:**
+
+| Game | Before | Main reasons before | After |
+|---|---|---|---|
+| Pixel Hop | 487 / 1,000 | player too close to a note spot (487) | 0 (4 excluded) |
+| tiny-mmo | 836 / 1,000 | grey void 712, visitor not visible 204, NPC/player on a spot 157, black 61 | 0 |
+| 3D template | 404 / 1,000 | black 262, visitor not visible 246, player on a spot 132 | 0 |
+
+The old logs had no tag or NPC positions, so those checks couldn't run on the old frames. The counts above are a floor.
+
+**Old → new, both checks right:**
+
+| | n | Old | New |
+|---|---|---|---|
+| Histogram, in-game | 450 | 61.3% | 72.4% (68.1–76.4) |
+| CLIP probe, in-game | 450 | 80.0% | 81.3% (77.5–84.7) |
+| CLIP probe, held-out Pixel Hop / tiny-mmo / 3D | ~1,000 each | 33.0 / 16.6 / 32.7% | 26.4 / 33.2 / 31.6% |
+| Frontier judge (180) | 180 | 87.2% | 91.1% (86.0–94.5) |
+| Qwen3.5-2B zero-shot, in-game / held-out | 300 | 32.3 / 31.3% | 31.7 / 31.0% |
+| **Qwen3.5-2B + LoRA, in-game** | 300 | 92.7% | **94.7% (91.5–96.7)** |
+| **Qwen3.5-2B + LoRA, held-out tiny-mmo** | 300 | 59.7% | **75.3% (70.2–79.9)** |
+| LoRA vs frontier, same in-game frames | 120 | 92.5 vs 85.0% | 93.3 vs 91.7% (tie) |
+
+**What this changes:**
+- The old LoRA "beats the frontier" claim does not hold. On clean frames the frontier rose to 91.7% on the shared frames, and it's a tie.
+- The held-out number rose from 59.7% to 75.3%. Much of the old held-out gap was broken tiny-mmo frames, not the model.
+- The first judge runs are kept in `judge/out_v1/` and `judge/out_v2/` but not used. The old baseline scores are in `data/*_v1.json`, and the old Colab predictions in `results/colab-2026-12-12/`.
+
+## Known limits
+- **Occlusion isn't checked:** a robot behind a wall still counts as shown.
+- tiny-mmo has only 2 underground maps.
+- **Not the real bridges:** Continuum's `capture` step wasn't reused, because the integrated game forks live outside this repo. The rigs draw visitors the way those bridges do (a figure plus a name tag), but they are not the bridges.
+- **Held-out folds:** only one fold (tiny-mmo) was run for the LoRA.

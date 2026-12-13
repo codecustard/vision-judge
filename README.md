@@ -1,6 +1,6 @@
 # vision-judge
 
-> **Numbers under correction (Dec 12):** some 3D-template frames were near-black; re-render and re-run in progress.
+> **Corrected Dec 12:** the first numbers came from frames with rig bugs (near-black 3D frames, tiny-mmo camera off the map) and are withdrawn. Every frame now passes an automatic quality gate. See [What changed](RESULTS.md#what-changed).
 
 **Work in progress.** Checking game screenshots with a small local model instead of a frontier one.
 
@@ -10,30 +10,38 @@ Given one screenshot and a short note (what the place is, which visitors should 
 
 Labels come from the game rigs' own draw logs, not from a model. Broken cases are made on purpose: a visitor is hidden or moved, or the wrong setting or light is drawn. The frontier model is only the baseline to beat. The rubric is in [judge/brief.md](judge/brief.md) and the details in [RESULTS.md](RESULTS.md).
 
-## Results so far (Dec 12, 2026)
-3,000 frames, 1,000 from each of 3 games, split 70/15/15 per game. 95% Wilson confidence intervals.
+## Results (Dec 12, 2026, corrected re-run)
+2,996 frames, about 1,000 from each of 3 games, split 70/15/15 per game. 95% Wilson confidence intervals.
 
 | Method | n | Place | Visitors | Both right |
 |---|---|---|---|---|
 | Majority class | 450 | 52.0% (47.4–56.6) | 52.2% (47.6–56.8) | 30.0% (25.9–34.4) |
-| Color histogram + logistic regression | 450 | 97.8% (96.0–98.8) | 62.4% (57.9–66.8) | 61.3% (56.8–65.7) |
-| CLIP ViT-B/32 linear probe | 450 | 99.3% (98.1–99.8) | 80.7% (76.8–84.0) | 80.0% (76.1–83.4) |
-| Frontier judge (Claude Opus 5.5, cold, fixed rubric) | 180 | 91.7% (86.7–94.9) | 95.0% (90.8–97.3) | 87.2% (81.6–91.3) |
-| CLIP probe on the frontier's 180 frames | 180 | 99.4% (96.9–99.9) | 80.0% (73.6–85.2) | 79.4% (73.0–84.7) |
+| Color histogram + logistic regression | 450 | 99.3% (98.1–99.8) | 72.9% (68.6–76.8) | 72.4% (68.1–76.4) |
+| CLIP ViT-B/32 linear probe | 450 | 99.8% (98.8–100) | 81.3% (77.5–84.7) | 81.3% (77.5–84.7) |
+| Frontier judge (Claude Opus 5.5, cold, fixed rubric) | 180 | 92.2% (87.4–95.3) | 98.9% (96.0–99.7) | 91.1% (86.0–94.5) |
+| CLIP probe on the frontier's 180 frames | 180 | 99.4% (96.9–99.9) | 81.7% (75.4–86.6) | 81.7% (75.4–86.6) |
 
-**The CLIP probe doesn't transfer to a game it hasn't seen.** Trained on two games and tested on all 1,000 frames of the third, it gets both checks right on 33.0% (Pixel Hop), 16.6% (tiny-mmo) and 32.7% (3D template). Always guessing the most common answer gets about 27%. In-game, a color histogram alone scores 97.8% on the place check: within one game, the place check mostly comes down to learning that game's palette. The visitor check is the hard part. The probe can tell an `ok` frame apart (98.7%) but not `missing` from `misplaced` (about 60% each).
+**The CLIP probe doesn't transfer to a game it hasn't seen.** It was trained on two games and tested on all frames of the third:
+- Both checks right: 26.4% (Pixel Hop), 33.2% (tiny-mmo), 31.6% (3D template).
+- Always guessing the most common answer gets 24–27%.
+
+**The place check is mostly palette.** In-game, a color histogram alone scores 99.3% on it: within one game, it mostly comes down to learning that game's palette.
+
+**The visitor check is the hard part.** The probe tells an `ok` frame apart (99.1%), but not `missing` from `misplaced` (about 60% each).
 
 **Small model (Qwen3.5-2B, LoRA on a free Colab T4).** The LoRA was trained on Pixel Hop and the 3D template only.
-- **In-game:** both checks right on **92.7%** (89.1–95.1, n = 300), up from 32.3% zero-shot. On the 120 frames the frontier judge also saw: 92.5% vs its 85.0%.
-- **Held-out tiny-mmo**, never trained on: **59.7%** (54.0–65.1, n = 300), against 31.3% zero-shot and 16.6% for the CLIP probe. Better, but not solved.
-- 0.92 s per frame on the T4, $0.
+- **In-game:** both checks right on **94.7%** (91.5–96.7, n = 300), up from 31.7% zero-shot.
+- **Against the frontier, same frames:** on the 120 frames the frontier judge also saw, 93.3% vs its 91.7%. That is a tie.
+- **Held-out tiny-mmo**, never trained on: **75.3%** (70.2–79.9, n = 300). Zero-shot gets 31.0% and the CLIP probe 33.2%. Visitors are mostly right (92.7%). The place check is the weak part: it flags 20.8% of correct frames as wrong.
+- **Speed and cost:** 0.89 s per frame on the T4, $0.
 
 **Cost and latency:**
 - **Frontier judge:** about 3.4k tokens and 2.2 s per frame when run as an agent, roughly $14 per 1,000 judgments at list price. A single plain API call per frame would be about $5 per 1,000. Both figures are estimates.
 - **CLIP probe:** 0.11 s per frame on a 2-core cloud CPU, about $0.
 
 ## Next
-- Close the held-out gap: more varied training games and visitor looks, or train on all three games and hold out a fourth.
+- Run the other two held-out folds for the LoRA (one is about 1 h of free GPU each).
+- Close the held-out place gap: more varied training games, or train on all three games and hold out a fourth.
 - Run the adapter on a laptop CPU and measure it (quantized).
 
 ## Reproduce
@@ -44,6 +52,7 @@ Needs Godot 4.7, xvfb, Chrome with Playwright, Python with open_clip, torch (CPU
 ```
 python3 scripts/gen.py --n 1000 --seed 7
 TINY_MMO=/path/to/godot-tiny-mmo MP3D=/path/to/godot-3d-multiplayer-template scripts/render_all.sh
+python3 scripts/gate.py             # fails on any bad frame; scripts/redo.sh <game> <attempt> re-renders those
 python3 scripts/label.py && python3 scripts/features.py && python3 scripts/baselines.py
 python3 scripts/score_judge.py      # after the judge's answers are in judge/out/
 ```
