@@ -1,5 +1,7 @@
 # vision-judge
 
+> **Numbers under correction (Dec 12):** some 3D-template frames were near-black; re-render and re-run in progress.
+
 **Work in progress.** Checking game screenshots with a small local model instead of a frontier one.
 
 Given one screenshot and a short note (what the place is, which visitors should be visible and where), answer two checks:

@@ -1,5 +1,7 @@
 # Results, Dec 12, 2026
 
+> **Numbers under correction (Dec 12):** some 3D-template frames were near-black; re-render and re-run in progress.
+
 ## Step 3: small VLM (Qwen/Qwen3.5-2B, Apache 2.0), free Colab T4
 Zero-shot, then LoRA (r = 16, 16.8M trainable params, 1 epoch, fp16) on the **Pixel Hop + 3D template** train split (1,400 frames, 40 min).
 Tested on 300 in-game test frames (those two games) and 300 frames of **godot-tiny-mmo, never seen in training**. Notebook: `notebooks/vlm_colab.ipynb`.
