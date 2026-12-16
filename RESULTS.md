@@ -1,4 +1,62 @@
-# Results, Dec 12, 2026 (corrected re-run)
+# Results
+
+## Round 2 (Dec 13–15): leave-one-game-out, 5 games, 4 folds so far
+
+**Question:** does the small model work on a game it has never seen?
+
+**Setup:**
+- Qwen/Qwen3.5-2B with LoRA, the same config as round 1 (r = 16, 1 epoch, lr 1e-4, seed 0).
+- Each fold trains a fresh LoRA on 1,400 frames, drawn evenly from the other four games' train splits.
+- It is then scored on 300 frames of the left-out game. The left-out game is never in that fold's training.
+- Free Colab T4, $0. 95% Wilson CIs.
+- Notebook: `notebooks/vlm_colab_folds.ipynb`. Predictions and scores: `results/colab-round2/`.
+
+| Left-out game | Both right | Place | Visitors | n | Train frames | Train min | s/frame |
+|---|---|---|---|---|---|---|---|
+| Pixel Hop | **95.0%** (91.9–96.9) | 96.3% (93.6–97.9) | 98.0% (95.7–99.1) | 300 | 1,400 | 42.1 | 1.11 |
+| godot-tiny-mmo | **79.0%** (74.0–83.2) | 84.7% (80.2–88.3) | 93.7% (90.3–95.9) | 300 | 1,400 | 35.9 | 0.98 |
+| 3D template | **80.0%** (75.1–84.1) | 82.7% (78.0–86.5) | 96.7% (94.0–98.2) | 300 | 1,400 | 35.7 | 0.98 |
+| Godot isometric | **91.3%** (87.6–94.0) | 92.7% (89.1–95.1) | 98.0% (95.7–99.1) | 300 | 1,400 | 41.5 | 1.11 |
+| **Mean of 4 folds** | **86.3%** | 89.1% | 96.6% | | | | |
+| Kenney 3D Platformer | pending | | | | | | |
+
+**Baselines on the same folds** (both checks right; each is trained on the other four games and tested on all frames of the left-out game):
+
+| Left-out game | CLIP probe | CLIP place | CLIP visitors | Majority class | n |
+|---|---|---|---|---|---|
+| Pixel Hop | 34.6% (31.7–37.7) | 72.2% | 46.3% | 27.6% | 953 |
+| godot-tiny-mmo | 22.1% (19.6–24.8) | 56.7% | 38.9% | 24.1% | 1,000 |
+| 3D template | 37.4% (34.5–40.4) | 66.6% | 56.2% | 26.5% | 1,000 |
+| Godot isometric | 29.7% (26.9–32.6) | 64.8% | 45.0% | 25.0% | 1,000 |
+| Kenney 3D Platformer | 51.2% (48.1–54.3) | 69.8% | 73.3% | 24.5% | 1,000 |
+
+The CLIP probe on these four folds averages 30.9%. All baselines are in `data/baselines.json`.
+
+**What still fails:**
+- **Visitors transfer well** (94–98%). `missing` is caught 98.6–100% of the time on every fold; `misplaced` 93–96%.
+- **Place false alarms on tiny-mmo and the 3D template.** Correct places are called "ok" only 74.1% (tiny-mmo) and 67.3% (3D template) of the time. Real faults are caught 88–100% of the time.
+- **Isometric goes the other way.** Correct places are called "ok" 99.3% of the time, but only 79.4% of wrong settings are caught (n = 68).
+  - Isometric can only draw a dungeon. When the note says "indoor", the dungeon is accepted 13 of 38 times; "outdoor", 7 of 32; "water", 1 of 32.
+  - This is the indoor/underground boundary, not a failure to see the game.
+
+**Next:** the Kenney fold, then one LoRA on all five games, scored on every game's test split. That run becomes adapter v0.3.
+
+**How to read this:**
+- **Simulated scenes.** The frames are scenes drawn by our rigs with each game's real art, not screenshots of live play.
+- **The frontier judge was measured on round-1 frames only:**
+  - in-game, a 120-frame tie with the round-1 LoRA, 93.3 vs 91.7%;
+  - 91.1% on a 180-frame subset.
+  - It hasn't been run on round 2's games.
+- **What counts as a visitor.** The rubric defines a visitor as a figure with a name tag, so "visitors are placed right" is the claim. Whether the model sees the figure itself, not just the tag, hasn't been tested yet.
+- **Frame quality.** Every frame passes an automatic gate before any number is computed. In round 1's fix, the near-black 3D frames were about a fifth of that game (202 of 1,000).
+- **Round 2 frame changes.** Before these runs, the gate's clear zone was widened to the label tolerance (15%) and measured over the whole "(you)" figure and tag. Dark isometric frames were brightened. 47 crowded Pixel Hop frames were dropped. Labels did not change.
+
+---
+
+# Round 1 (Dec 12, history)
+
+> **Superseded by round 2.** Round 1 trained on two games and ran one held-out fold (tiny-mmo, 75.3%). Round 2 replaces that held-out claim with four folds (mean 86.3%). Round 1's frames were later partly re-rendered (see round 2's "How to read this"). Its baseline numbers are kept in `data/baselines_round1.json`.
+
 
 Every number here comes from the re-rendered set. Every frame passed an automatic quality gate (`scripts/gate.py`) before any score was computed. The first numbers were posted earlier the same day and are now withdrawn: see [What changed](#what-changed) at the end.
 
@@ -28,7 +86,7 @@ Zero-shot first, then LoRA. The LoRA settings: r = 16, 16.8M trainable params, 1
 - **Latency on the T4:** 0.89 s per frame, batch 4. The T4 has no fast linear-attention kernels, so this runs on the plain-PyTorch fallback. Not measured on a laptop CPU yet.
 - **Cost:** $0. Free Colab: 36 min of training plus about 20 min of evaluation.
 
-# Dataset + baselines
+# Round 1: dataset + baselines (history; 3 games)
 
 Task: one game screenshot and a short note. The note says what the place is and which visitors should be visible and where.
 Two answers: **visitors** `ok / missing / misplaced`, and **place** `ok / wrong`. Rubric: [judge/brief.md](judge/brief.md).

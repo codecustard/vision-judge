@@ -1,5 +1,7 @@
 # vision-judge LoRA v0.2 (Qwen3.5-2B)
 
+**This adapter is round 1:** trained on Pixel Hop and the 3D template, and scored on one held-out game. Round 2's leave-one-game-out LoRAs (RESULTS.md) were for evaluation only and are not released. v0.3 will come from the round-2 run on all five games.
+
 v0.2 replaces v0.1. v0.1 was trained and scored on frames with rig bugs (near-black 3D frames, among others) and should not be used. See the repo's RESULTS.md, "What changed".
 
 A LoRA adapter that checks a game screenshot against a short note:
