@@ -4,3 +4,5 @@ fold godot-tiny-mmo: train 1400 samples x 1 epoch, 35.9 min, config {"model": "Q
 lora_heldout_godot-tiny-mmo: n=300 place 84.7% (80.2%–88.3%) visitors 93.7% (90.3%–95.9%) both 79.0% (74.0%–83.2%)  0.98s/frame
 fold mp3d: train 1400 samples x 1 epoch, 35.7 min, config {"model": "Qwen/Qwen3.5-2B", "train_n": 1400, "heldout_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
 lora_heldout_mp3d: n=300 place 82.7% (78.0%–86.5%) visitors 96.7% (94.0%–98.2%) both 80.0% (75.1%–84.1%)  0.98s/frame
+fold godot-isometric: train 1400 samples x 1 epoch, 41.5 min, config {"model": "Qwen/Qwen3.5-2B", "train_n": 1400, "heldout_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
+lora_heldout_godot-isometric: n=300 place 92.7% (89.1%–95.1%) visitors 98.0% (95.7%–99.1%) both 91.3% (87.6%–94.0%)  1.11s/frame
