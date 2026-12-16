@@ -10,14 +10,16 @@ Runtime → Change runtime type → **T4 GPU**. Set `RUN` below, then Runtime �
 
 - `RUN = 'A'`: folds pixel-hop, godot-tiny-mmo, mp3d (about 2.2 h)
 - `RUN = 'B'`: folds kenney-platformer, godot-isometric, then one LoRA on all five games scored on every game's test split (about 2.3 h)
+- `RUN = 'ISO'`: the godot-isometric fold only (about 45 min); `RUN = 'K'`: kenney-platformer fold, then the all-games run
 
 Each fold: a fresh LoRA on 1,400 frames from the other games' train split (evenly split), scored on 300 frames of the left-out game.
 After each fold its predictions are saved and downloaded, so a cut session resumes at the next fold (finished folds are skipped).
 Model: **Qwen/Qwen3.5-2B** (Apache 2.0).""")
 code("""
-RUN = 'A'
+RUN = 'ISO'
 GAMES = ['pixel-hop', 'godot-tiny-mmo', 'mp3d', 'kenney-platformer', 'godot-isometric']
-FOLDS = {'A': ['pixel-hop', 'godot-tiny-mmo', 'mp3d'], 'B': ['kenney-platformer', 'godot-isometric', 'ALL']}[RUN]
+FOLDS = {'A': ['pixel-hop', 'godot-tiny-mmo', 'mp3d'], 'B': ['kenney-platformer', 'godot-isometric', 'ALL'],
+         'ISO': ['godot-isometric'], 'K': ['kenney-platformer', 'ALL']}[RUN]
 CONFIG = dict(
     model='Qwen/Qwen3.5-2B',
     train_n=1400,          # per fold, evenly from the training games (same size as round 1)
