@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/codecustard/vision-judge/main/docs/vj-note.schema.json",
+  "title": "vj-note/0",
+  "type": "object",
+  "required": [
+    "setting",
+    "light",
+    "visitors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "vj-note/0"
+    },
+    "setting": {
+      "enum": [
+        "outdoor",
+        "indoor",
+        "underground",
+        "water"
+      ]
+    },
+    "light": {
+      "enum": [
+        "lit",
+        "dark"
+      ]
+    },
+    "visitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

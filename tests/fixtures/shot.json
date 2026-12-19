@@ -1,0 +1,8 @@
+{
+  "format": "vj-note/0",
+  "setting": "outdoor",
+  "light": "lit",
+  "visitors": [
+    {"name": "lark", "from": "tiny-mmo", "x": 0.67, "y": 0.89}
+  ]
+}

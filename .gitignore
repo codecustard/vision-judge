@@ -7,3 +7,5 @@ data/clip_test_preds.json
 __pycache__/
 data/logs_v1/
 data/vlm_preds.json
+*.egg-info/
+.pytest_cache/

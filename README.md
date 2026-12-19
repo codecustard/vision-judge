@@ -31,10 +31,47 @@ Always guessing the most common answer gets 24–28%.
 
 Full tables, baselines, what fails and round-1 history: [RESULTS.md](RESULTS.md).
 
+## Use it
+`vj` checks your own screenshots. It runs on your machine; nothing is sent anywhere.
+
+**1. Install.**
+```
+pip install "git+https://github.com/codecustard/vision-judge"
+```
+- **Mac (Apple Silicon) or any CPU:** also install llama.cpp, which runs the model. On a Mac: `brew install llama.cpp`. On Linux, use a [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases) or build it, and make sure `llama-server` is on your PATH (or set `VJ_LLAMA_SERVER` to it).
+- **NVIDIA GPU:** install with the GPU extra instead: `pip install "vj[gpu] @ git+https://github.com/codecustard/vision-judge"`.
+
+**2. Write a note** for each shot: the setting, the light, and which visitors should be where. The format is [vj-note/0](docs/vj-note.md). For example:
+```json
+{"setting": "outdoor", "light": "lit",
+ "visitors": [{"name": "lark", "from": "tiny-mmo", "x": 0.83, "y": 0.79}]}
+```
+`x` and `y` are where the visitor's feet should be, as fractions of the picture (0, 0 = top left).
+
+**3. Check.**
+```
+vj check shot.png --note scene.json    # one shot
+vj check shots/                        # a folder: each name.png uses name.json next to it
+```
+It writes `report.md` (a table to read) and `report.json` (every answer, for scripts) in the current folder; `--out` picks another. The exit code is 0 when every shot passes, 1 when any fails, 2 on an error, so it can gate a build.
+
+**Where it runs.** vj picks for you, or set `--device`:
+- `cuda`: NVIDIA GPU, full precision (bf16). About 1 s a shot on a T4.
+- `metal`: Apple Silicon GPU, 4-bit model through llama.cpp.
+- `cpu`: anything else, 4-bit model through llama.cpp. About 18 s a shot on 2 cloud cores, 3.6 GB of memory. The 4-bit model scores within a point of full precision ([docs/cpu-feasibility.md](docs/cpu-feasibility.md)).
+
+**The model download.** The first run fetches the model (about 2 GB for CPU and Mac, 70 MB plus the Qwen3.5-2B base for CUDA), checks every file's sha256, and keeps it in `~/.cache/vj`. The model isn't hosted yet. Until it is, put the files in a folder or on a server and point vj at it, in any of these ways (first one wins):
+- `--model-source /path/to/models/{version}`
+- the `VJ_MODEL_SOURCE` environment variable
+- `source = "/path/to/models/{version}"` in `~/.config/vj/config.toml`
+
+`{version}` becomes the model version, e.g. `v0.2`. The folder needs `vj-v0.2-Q4_K_M.gguf` and `mmproj-vj-v0.2-F16.gguf` (CPU and Mac) or `lora/adapter_config.json` and `lora/adapter_model.safetensors` (CUDA). The default source is where the model will live: `https://huggingface.co/codecustard/vision-judge/resolve/{version}`.
+
+**How far to trust it.** It's a 2B model trained on five games' simulated scenes. On games it never saw, both checks are right about 86% of the time (table above); visitors are the stronger check. Treat a fail as "look at this shot", not as proof.
+
 ## Next
 - The Kenney 3D Platformer fold, then one LoRA on all five games (it becomes adapter v0.3).
 - Check that the model looks at the figure, not just the name tag (tags hidden; tags over no figure).
-- Run the adapter on a laptop CPU and measure it (quantized).
 
 ## Reproduce
 Needs Godot 4.7, xvfb, Chrome with Playwright, Python with open_clip, torch (CPU), scikit-learn and opencv, and local checkouts of the games. No game art is in this repo: the rigs load it from your local checkouts.
