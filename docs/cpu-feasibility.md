@@ -50,3 +50,18 @@ This measures the method, not the final model. It uses the released adapter v0.2
 - Try a Q8_0 vision projector to cut another ~0.3 GB.
 
 Nothing is uploaded, and no model files are in this repo.
+
+## Re-check on adapter v0.3 (Dec 18)
+Same method, same 300 frames, same machine. v0.3 was trained on all five games, and 200 of these 300 frames come from tiny-mmo's train split, so it may have seen some of them. This compares the two builds; it is not an unseen-game score.
+
+| Build | Both right | s/frame (median) | Peak RAM |
+|---|---|---|---|
+| Full precision (bf16, transformers) | 88.7% (84.6–91.8) | 9.3 | 5.3 GB |
+| 4-bit Q4_K_M (llama.cpp) | 88.0% (83.8–91.2) | 22.4 | 3.6 GB |
+
+- **Difference: −0.7 points** (264 vs 266 of 300), the same gap as v0.2.
+- Same answer on 282 of 300 frames. Of the 18 that differ, the full model alone is right on 10, the 4-bit alone on 8.
+- Size on disk: 1.29 GB model + 0.67 GB vision projector.
+- The 4-bit model is slower here than on the v0.2 run (22.4 vs 18.2 s). Same file size and settings, so this is likely the shared cloud box, not the model.
+
+`vj` now uses v0.3 by default.

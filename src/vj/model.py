@@ -12,7 +12,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-DEFAULT_MODEL = "v0.2"
+DEFAULT_MODEL = "v0.3"
 BASE_MODEL = "Qwen/Qwen3.5-2B"
 
 # Where the files will live once the Hugging Face repo exists.
@@ -22,6 +22,16 @@ DEFAULT_SOURCE = "https://huggingface.co/codecustard/vision-judge/resolve/{versi
 # name -> (size in bytes, sha256). "gguf" files are for llama.cpp (CPU and
 # Apple Silicon); "lora" files are the adapter for transformers on CUDA.
 MANIFEST = {
+    "v0.3": {
+        "gguf": {
+            "vj-v0.3-Q4_K_M.gguf": (1285213152, "76153e2b29667ace1ab4fe2771829396c195c8de4cc568f42743f50acd096430"),
+            "mmproj-vj-v0.3-F16.gguf": (668226592, "daf7e97c7c2c89993876790724148b3109a1aa56d340ad6e2c54906f43dffa0e"),
+        },
+        "lora": {
+            "lora/adapter_config.json": (1224, "cfb12121607636a79eaa0efb50c1fbb7c463ce8d36342fbb81597142cd2d74ee"),
+            "lora/adapter_model.safetensors": (67332688, "c04a79457c2cd36349e6397e2461f7012703b6d5baca398d395189a144cebee0"),
+        },
+    },
     "v0.2": {
         "gguf": {
             "vj-v0.2-Q4_K_M.gguf": (1285213152, "bc32ba5a62cc775a9e2a5b9933df8969571c3b20eef8b804f3a1e5dc0c1212a9"),

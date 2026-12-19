@@ -61,14 +61,14 @@ It writes `report.md` (a table to read) and `report.json` (every answer, for scr
 **Where it runs.** vj picks for you, or set `--device`:
 - `cuda`: NVIDIA GPU, full precision (bf16). About 1 s a shot on a T4.
 - `metal`: Apple Silicon GPU, 4-bit model through llama.cpp.
-- `cpu`: anything else, 4-bit model through llama.cpp. About 18 s a shot on 2 cloud cores, 3.6 GB of memory. The 4-bit model scores within a point of full precision ([docs/cpu-feasibility.md](docs/cpu-feasibility.md)).
+- `cpu`: anything else, 4-bit model through llama.cpp. About 18–22 s a shot on 2 cloud cores, 3.6 GB of memory. The 4-bit model scores within a point of full precision ([docs/cpu-feasibility.md](docs/cpu-feasibility.md)).
 
 **The model download.** The first run fetches the model (about 2 GB for CPU and Mac, 70 MB plus the Qwen3.5-2B base for CUDA), checks every file's sha256, and keeps it in `~/.cache/vj`. The model isn't hosted yet. Until it is, put the files in a folder or on a server and point vj at it, in any of these ways (first one wins):
 - `--model-source /path/to/models/{version}`
 - the `VJ_MODEL_SOURCE` environment variable
 - `source = "/path/to/models/{version}"` in `~/.config/vj/config.toml`
 
-`{version}` becomes the model version, e.g. `v0.2`. The folder needs `vj-v0.2-Q4_K_M.gguf` and `mmproj-vj-v0.2-F16.gguf` (CPU and Mac) or `lora/adapter_config.json` and `lora/adapter_model.safetensors` (CUDA). The default source is where the model will live: `https://huggingface.co/codecustard/vision-judge/resolve/{version}`.
+`{version}` becomes the model version, e.g. `v0.3` (the default; `--model v0.2` picks the older one). The folder needs `vj-v0.3-Q4_K_M.gguf` and `mmproj-vj-v0.3-F16.gguf` (CPU and Mac) or `lora/adapter_config.json` and `lora/adapter_model.safetensors` (CUDA). The default source is where the model will live: `https://huggingface.co/codecustard/vision-judge/resolve/{version}`.
 
 **How far to trust it.** It's a 2B model trained on five games' simulated scenes. On games it never saw, both checks are right about 86% of the time (table above); visitors are the stronger check. Treat a fail as "look at this shot", not as proof.
 
