@@ -6,3 +6,7 @@ fold mp3d: train 1400 samples x 1 epoch, 35.7 min, config {"model": "Qwen/Qwen3.
 lora_heldout_mp3d: n=300 place 82.7% (78.0%–86.5%) visitors 96.7% (94.0%–98.2%) both 80.0% (75.1%–84.1%)  0.98s/frame
 fold godot-isometric: train 1400 samples x 1 epoch, 41.5 min, config {"model": "Qwen/Qwen3.5-2B", "train_n": 1400, "heldout_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
 lora_heldout_godot-isometric: n=300 place 92.7% (89.1%–95.1%) visitors 98.0% (95.7%–99.1%) both 91.3% (87.6%–94.0%)  1.11s/frame
+fold kenney-platformer: train 1400 samples x 1 epoch, 39.3 min, config {"model": "Qwen/Qwen3.5-2B", "train_n": 1400, "heldout_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
+lora_heldout_kenney-platformer: n=300 place 90.7% (86.8%–93.5%) visitors 94.3% (91.1%–96.4%) both 85.3% (80.9%–88.9%)  1.01s/frame
+fold ALL: train 1400 samples x 1 epoch, 33.3 min, config {"model": "Qwen/Qwen3.5-2B", "train_n": 1400, "heldout_eval_n": 300, "epochs": 1, "lr": 0.0001, "lora_r": 16, "lora_alpha": 32, "grad_accum": 8, "max_new_tokens": 24, "seed": 0}
+lora_all_test: n=741 place 94.9% (93.0%–96.2%) visitors 97.3% (95.9%–98.2%) both 92.2% (90.0%–93.9%)  0.87s/frame

@@ -8,7 +8,7 @@ Given one screenshot and a short note (what the place is, which visitors should 
 
 Labels come from the game rigs' own draw logs, not from a model. Broken cases are made on purpose: a visitor is hidden or moved, or the wrong setting or light is drawn. The frontier model is only the baseline to beat. The rubric is in [judge/brief.md](judge/brief.md) and the details in [RESULTS.md](RESULTS.md).
 
-## Results (round 2, Dec 13–15)
+## Results (round 2, Dec 13–18)
 **Does it work on a game it never saw?** Five games, about 1,000 frames each. Each fold trains Qwen3.5-2B with a LoRA on 1,400 frames from four games and scores 300 frames of the fifth. Free Colab T4, $0. 95% Wilson CIs.
 
 | Left-out game | Both checks right | CLIP probe, same fold |
@@ -17,7 +17,8 @@ Labels come from the game rigs' own draw logs, not from a model. Broken cases ar
 | godot-tiny-mmo | 79.0% (74.0–83.2) | 22.1% |
 | 3D template | 80.0% (75.1–84.1) | 37.4% |
 | Godot isometric | 91.3% (87.6–94.0) | 29.7% |
-| **Mean, 4 of 5 folds** | **86.3%** | 30.9% |
+| Kenney 3D Platformer | 85.3% (80.9–88.9) | 51.2% |
+| **Mean, 5 folds** | **86.1%** | 35.0% |
 
 Always guessing the most common answer gets 24–28%.
 
@@ -25,6 +26,8 @@ Always guessing the most common answer gets 24–28%.
 - **Place is the weak part:**
   - On tiny-mmo and the 3D template, it flags too many correct places as wrong.
   - On isometric, it accepts a dungeon as "indoor" about a third of the time.
+  - On Kenney, it accepts a dark scene when the note says lit about a third of the time.
+- **One LoRA on all five games (adapter v0.3):** 92.2% (90.0–93.9) on all 741 test frames. That is in-game: every test game was in its training. CLIP gets 79.5% on the same frames.
 - **Speed:** about 1 s per frame on the T4.
 - **Frontier judge:** measured on round-1 frames only, where the round-1 LoRA tied it in-game (93.3 vs 91.7%, n = 120). It hasn't been run on round 2's games.
 - **Simulated scenes:** the frames are scenes drawn by our rigs with each game's real art, not live play.
@@ -70,7 +73,6 @@ It writes `report.md` (a table to read) and `report.json` (every answer, for scr
 **How far to trust it.** It's a 2B model trained on five games' simulated scenes. On games it never saw, both checks are right about 86% of the time (table above); visitors are the stronger check. Treat a fail as "look at this shot", not as proof.
 
 ## Next
-- The Kenney 3D Platformer fold, then one LoRA on all five games (it becomes adapter v0.3).
 - Check that the model looks at the figure, not just the name tag (tags hidden; tags over no figure).
 
 ## Reproduce

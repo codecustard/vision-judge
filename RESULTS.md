@@ -1,6 +1,6 @@
 # Results
 
-## Round 2 (Dec 13–15): leave-one-game-out, 5 games, 4 folds so far
+## Round 2 (Dec 13–18): leave-one-game-out, 5 games, 5 folds
 
 **Question:** does the small model work on a game it has never seen?
 
@@ -17,8 +17,10 @@
 | godot-tiny-mmo | **79.0%** (74.0–83.2) | 84.7% (80.2–88.3) | 93.7% (90.3–95.9) | 300 | 1,400 | 35.9 | 0.98 |
 | 3D template | **80.0%** (75.1–84.1) | 82.7% (78.0–86.5) | 96.7% (94.0–98.2) | 300 | 1,400 | 35.7 | 0.98 |
 | Godot isometric | **91.3%** (87.6–94.0) | 92.7% (89.1–95.1) | 98.0% (95.7–99.1) | 300 | 1,400 | 41.5 | 1.11 |
-| **Mean of 4 folds** | **86.3%** | 89.1% | 96.6% | | | | |
-| Kenney 3D Platformer | pending | | | | | | |
+| Kenney 3D Platformer | **85.3%** (80.9–88.9) | 90.7% (86.8–93.5) | 94.3% (91.1–96.4) | 300 | 1,400 | 39.3 | 1.01 |
+| **Mean of 5 folds** | **86.1%** | 89.4% | 96.1% | | | | |
+
+Pooled over all 1,500 left-out frames: 86.1% (84.3–87.8). The Kenney fold ran on Dec 18; the other four on Dec 13–15.
 
 **Baselines on the same folds** (both checks right; each is trained on the other four games and tested on all frames of the left-out game):
 
@@ -30,7 +32,7 @@
 | Godot isometric | 29.7% (26.9–32.6) | 64.8% | 45.0% | 25.0% | 1,000 |
 | Kenney 3D Platformer | 51.2% (48.1–54.3) | 69.8% | 73.3% | 24.5% | 1,000 |
 
-The CLIP probe on these four folds averages 30.9%. All baselines are in `data/baselines.json`.
+The CLIP probe averages 35.0% over the five folds. Its folds use every frame of the left-out game; the LoRA's use 300 of them. All baselines are in `data/baselines.json`.
 
 **What still fails:**
 - **Visitors transfer well** (94–98%). `missing` is caught 98.6–100% of the time on every fold; `misplaced` 93–96%.
@@ -38,8 +40,22 @@ The CLIP probe on these four folds averages 30.9%. All baselines are in `data/ba
 - **Isometric goes the other way.** Correct places are called "ok" 99.3% of the time, but only 79.4% of wrong settings are caught (n = 68).
   - Isometric can only draw a dungeon. When the note says "indoor", the dungeon is accepted 13 of 38 times; "outdoor", 7 of 32; "water", 1 of 32.
   - This is the indoor/underground boundary, not a failure to see the game.
+- **Kenney misses wrong light.** Correct places are called "ok" 100% of the time (n = 149) and wrong settings are caught 92.7%, but wrong light only 68.1% (n = 69). All 22 light misses are the same case: the note says lit, the scene is drawn dark, and the model accepts it. Of those 22, 15 are indoor and 7 underground. A possible reason, not yet checked: Kenney's toon look stays bright in the dark, and the rig raised the ambient light in dark caves so figures stay visible. Visitors: `misplaced` 82.9%, the lowest of the five folds.
 
-**Next:** the Kenney fold, then one LoRA on all five games, scored on every game's test split. That run becomes adapter v0.3.
+**All five games, in-game (adapter v0.3).** One LoRA trained on 1,400 frames from all five games' train splits (33.3 min), scored on every game's test split. This is an in-game number: every test game was in training.
+
+| Test game | Both right | n |
+|---|---|---|
+| Pixel Hop | 95.0% (90.1–97.6) | 141 |
+| godot-tiny-mmo | 89.3% (83.4–93.3) | 150 |
+| 3D template | 88.0% (81.8–92.3) | 150 |
+| Kenney 3D Platformer | 90.7% (84.9–94.4) | 150 |
+| Godot isometric | 98.0% (94.3–99.3) | 150 |
+| **All** | **92.2% (90.0–93.9)** | 741 |
+
+Place 94.9% (93.0–96.2), visitors 97.3% (95.9–98.2), 0.87 s per frame. On the same 741 frames: CLIP probe 79.5% (76.4–82.2), color histogram 74.0%, majority 28.5%.
+
+**Next:** check that the model looks at the figure, not just the name tag.
 
 **How to read this:**
 - **Simulated scenes.** The frames are scenes drawn by our rigs with each game's real art, not screenshots of live play.
@@ -55,7 +71,7 @@ The CLIP probe on these four folds averages 30.9%. All baselines are in `data/ba
 
 # Round 1 (Dec 12, history)
 
-> **Superseded by round 2.** Round 1 trained on two games and ran one held-out fold (tiny-mmo, 75.3%). Round 2 replaces that held-out claim with four folds (mean 86.3%). Round 1's frames were later partly re-rendered (see round 2's "How to read this"). Its baseline numbers are kept in `data/baselines_round1.json`.
+> **Superseded by round 2.** Round 1 trained on two games and ran one held-out fold (tiny-mmo, 75.3%). Round 2 replaces that held-out claim with five folds (mean 86.1%). Round 1's frames were later partly re-rendered (see round 2's "How to read this"). Its baseline numbers are kept in `data/baselines_round1.json`.
 
 
 Every number here comes from the re-rendered set. Every frame passed an automatic quality gate (`scripts/gate.py`) before any score was computed. The first numbers were posted earlier the same day and are now withdrawn: see [What changed](#what-changed) at the end.
